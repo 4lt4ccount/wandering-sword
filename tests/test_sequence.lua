@@ -27,7 +27,7 @@ local second = assert(run:select(20024, yes))
 run:reset()
 assert(not run:finish(second)) -- late notification after loading
 for _, entry in ipairs({
-    {20023,"拾花"}, {20024,"甜汤"}, {20011,"岛上日常"},
+    {20023,"拾花"}, {20024,"甜汤"},
     {20006,"胭脂"}, {20006,"过山"}, {20006,"问路"}
 }) do
     arrive(run)

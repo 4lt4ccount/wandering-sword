@@ -1,20 +1,28 @@
-# 无名岛剧情框架 · Island Stories
+# 无名岛故事集 v0.1 · Island Stories
 
 简体中文 · [English](README.en.md)
 
 《逸剑风云决》的非官方玩家 Mod。登上无名岛后，主动找指定人物选择“交谈”才会播放短篇。条件满足时，第一句直接进入故事。每次登岛所有故事合计最多播放一幕，播完后再交谈恢复原本的日常对白。
 
-[下载玩家包](https://github.com/4lt4ccount/wandering-sword/raw/refs/heads/main/downloads/IslandStories.zip) · [下载创作工具和示例源码](https://github.com/4lt4ccount/wandering-sword/archive/refs/heads/main.zip)
+[下载玩家包](https://github.com/4lt4ccount/wandering-sword/releases/download/v0.1/IslandStories-v0.1.zip) · [发布说明](https://github.com/4lt4ccount/wandering-sword/releases/tag/v0.1)
 
-玩家包已生成，解压后按下方“在游戏中加载”安装即可，无需 Python。工具包中双击 `StoryTool.cmd` 可以检查和生成自己的剧本。
+共两篇故事、六幕剧情、三张插图。下载 `IslandStories-v0.1.zip` 即可，无需安装 Python 或运行安装程序。
 
 | 收录的剧本 | 在队要求 | 找谁交谈 |
 | --- | --- | --- |
 | [段氏兄妹](stories/段氏兄妹.md) · 烤鱼、拾花、甜汤 | 段朝晨和段履霜 | 第一幕只找燕未还，后两幕找兄妹任一人 |
 | [孔亮](stories/孔亮.md) · 胭脂、过山、问路 | 孔亮 | 每一幕都找孔亮 |
-| [铁蛋](stories/铁蛋.md) · 岛上日常 | 铁蛋 | 找铁蛋，现稿只有一句旁白 |
 
-**实验版。** 已在 Windows 版 v1.24.32 的隔离副本中测试七幕和三张插图。测试使用真实角色交谈、辅助翻页和模拟再次登岛。框架只对与当前人物日常台词完全匹配的单页无选项对白做显示替换，隐藏并自动翻过原页。原页可能仍进入历史或被配音插件读取。未覆盖其他版本及插件组合，建议备份存档。
+**实验版。** 已在 Windows 版 v1.24.32 的隔离副本中测试六幕和三张插图。测试使用真实角色交谈、辅助翻页和模拟再次登岛。框架只对与当前人物日常台词完全匹配的单页无选项对白做显示替换，隐藏并自动翻过原页。原页可能仍进入历史或被配音插件读取。未覆盖其他版本及插件组合，建议备份存档。
+
+## 在游戏中加载
+
+1. 关闭游戏，准备好能运行 [UE4SS](https://github.com/UE4SS-RE/RE-UE4SS) 的 Windows 游戏副本。此仓库不包含游戏、UE4SS 或游戏资源。
+2. 将压缩包内的 `IslandStories/` 复制到 `Wandering_Sword/Binaries/Win64/ue4ss/Mods/`。确认里面有 `Scripts/main.lua` 和 `stories.tsv`。更新时保留原有的 `read-*.tsv` 和 `profile.txt`。
+3. 包内的 `enabled.txt` 会自动启用 Mod。若以前在 `mods.txt` 里写过 `IslandStories : 0`，请先移除该禁用项。无需改动其他 Mod。
+4. 启动游戏，在无名岛选择对应人物的“交谈”。空白进度可以从岛上存档开始。已有已读记录时，需经海图重新登岛才能解锁下一次机会。直接读档不会推进进度。若未播放，在 `ue4ss/UE4SS.log` 中查找 `[IslandStories]`。
+
+进度保存在 Mod 目录内，默认所有存档共用 `read-default.tsv`。要为新周目单独记录，请在启动前创建 `profile.txt`，只写一行新的英文名，如 `run2`。可用英文字母、数字、下划线和连字符。卸载时关闭游戏，将整个 `IslandStories` 文件夹移出 `Mods`。
 
 ## 写第一篇故事
 
@@ -63,7 +71,7 @@
 
 1. 双击 [StoryTool.cmd](StoryTool.cmd)，选择一份或多份剧本。
 2. 按行号修正错误，点击“重新检查”。缺失的图片会产生警告并被跳过。
-3. 点击“生成游戏文件”，选择一个空的输出目录。工具会在其中生成 `IslandStories/`，包含 Lua 脚本、剧情数据和引用的图片。每次生成请选齐所有要保留的故事。
+3. 点击“生成游戏文件”，选择一个空的输出目录。自制包请自行在生成的 IslandStories 目录里添加空白 enabled.txt。工具会在其中生成 `IslandStories/`，包含 Lua 脚本、剧情数据和引用的图片。每次生成请选齐所有要保留的故事。
 
 也可以在仓库根目录运行命令。第一条只检查，第二条检查后生成。
 
@@ -72,19 +80,10 @@ python -X utf8 storytool.py stories
 python -X utf8 storytool.py stories --out build
 ```
 
-## 在游戏中加载
-
-1. 关闭游戏，准备好能运行 [UE4SS](https://github.com/UE4SS-RE/RE-UE4SS) 的 Windows 游戏副本。此仓库不包含游戏、UE4SS 或游戏资源。
-2. 将**生成的** `IslandStories/` 复制到 `Wandering_Sword/Binaries/Win64/ue4ss/Mods/`。确认里面有 `Scripts/main.lua` 和 `stories.tsv`。更新时保留原有的 `read-*.tsv` 和 `profile.txt`。
-3. 在该目录的 `mods.txt` 里单独添加一行 `IslandStories : 1`，保留其他 Mod 的配置。
-4. 启动游戏，在无名岛选择对应人物的“交谈”。空白进度可以从岛上存档开始。已有已读记录时，需经海图重新登岛才能解锁下一次机会。直接读档不会推进进度。若未播放，在 `ue4ss/UE4SS.log` 中查找 `[IslandStories]`。
-
-进度保存在 Mod 目录内，默认所有存档共用 `read-default.tsv`。要为新周目单独记录，请在启动前创建 `profile.txt`，只写一行新的英文名，如 `run2`。可用英文字母、数字、下划线和连字符。停用时将配置改为 `IslandStories : 0`。
-
 ## 许可与作品归属
 
 本框架采用 [PolyForm Noncommercial 1.0.0](LICENSE)。在许可允许的非商业用途下，可以使用、修改和分发框架。分发时请附上许可全文或[许可链接](https://polyformproject.org/licenses/noncommercial/1.0.0)，并保留下面的声明。
 
 Required Notice: Copyright 2026 4lt4ccount
 
-本项目由玩家独立制作，与游戏开发商和发行商无隶属关系。上述非商业许可适用于本仓库的框架、文档及所附三篇剧本和三张插图中作者有权授权的部分，不授予游戏本体、原作资源或第三方作品的权利。其他作者自行创作的内容保留各自的授权条件。
+本项目由玩家独立制作，与游戏开发商和发行商无隶属关系。上述非商业许可适用于本仓库的框架、文档及所附两篇剧本和三张插图中作者有权授权的部分，不授予游戏本体、原作资源或第三方作品的权利。其他作者自行创作的内容保留各自的授权条件。
