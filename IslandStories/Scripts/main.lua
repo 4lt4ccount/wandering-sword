@@ -17,10 +17,16 @@ end
 local ok, run = pcall(init)
 if not ok then log(run); return end
 
-local controller, world, stable, waiting, loadPending
+local controller, world, stable, waiting, loadPending, hidden
+local function reveal()
+    local old = hidden
+    hidden = nil
+    if old and valid(old.root) then old.root:SetRenderOpacity(old.opacity) end
+end
 local function cancel()
     run:reset()
     waiting, stable = nil, 0
+    pcall(reveal)
     pcall(picture.clear)
 end
 local function loading()
@@ -49,6 +55,79 @@ for name, handler in pairs({
     if not installed then log("hook unavailable: " .. tostring(err)); return end
 end
 
+-- Read the scene actor's idle line without modifying UE-owned arrays or FText.
+-- Neither a matching speaker alone nor an arbitrary one-page quest qualifies.
+local function idleLine(vm, actor)
+    if not valid(vm) or vm.CurrentNPCId ~= actor or #vm.Contents ~= 1 or #vm.Options ~= 0 then return end
+    local row = vm.Contents[1]
+    local text = row.Text:ToString()
+    if text == "" then return end
+    for _, npc in ipairs(FindAllOf("BP_SceneNPC_C") or {}) do
+        if valid(npc) and npc.NPCId == actor and not npc.bHidden and valid(npc.NPCComponent) then
+            local groups = npc.NPCComponent.DefaultTalkText
+            for i=1,#groups do
+                local rows = groups[i].Dlgs
+                if #rows == 1 and row.NPCId == rows[1].NPCId and text == rows[1].Text:ToString() then
+                    return text
+                end
+            end
+        end
+    end
+end
+
+local function onText(context)
+    if not run.pending or run.active or hidden or world ~= "LV_WuMinDao_P" then return end
+    local label = context:get()
+    if not valid(label) or not label:GetFullName():match("BPMV_DialogModuleView.*%.TXT_Cont$") then return end
+    local pc = FindFirstOf("JHPlayerController")
+    if not valid(pc) or pc:GetFullName() ~= controller then return end
+    local h = pc:K2_GetPawn()
+    if not valid(h) or not h:IsA("/Script/JH.SceneHero") or not h:HasInteractedNPC() then return end
+    local actor = h:GetInteractedNPCId()
+    local vm = FindFirstOf("DialogModuleVM")
+    local text = idleLine(vm, actor)
+    if not text then return end
+    local team = FindFirstOf("TeamManager")
+    local view = FindFirstOf("BPMV_DialogModuleView_C")
+    if not valid(team) or not valid(view) then return end
+    local panel = view.WidgetTree.RootWidget
+    if not valid(panel) then return end
+    local opacity = panel.RenderOpacity
+    if type(opacity) ~= "number" then return end
+    local play = run:select(actor, function(n) return team:IsInTeam(n) end)
+    if not play then return end
+    hidden = {root=panel, opacity=opacity, actor=actor, text=text, ticks=0}
+    panel:SetRenderOpacity(0)
+    log("selected " .. actor .. " / " .. play.act.name)
+end
+
+for _,kind in ipairs({"TextBlock", "RichTextBlock"}) do
+    RegisterHook("/Script/UMG." .. kind .. ":SetText", function(context)
+        local success, why = pcall(onText, context)
+        if not success then cancel(); log("conversation ignored: " .. tostring(why)) end
+    end)
+end
+
+local function dismissIdle()
+    local view = FindFirstOf("BPMV_DialogModuleView_C")
+    local vm = FindFirstOf("DialogModuleVM")
+    local item = hidden
+    item.ticks = item.ticks + 1
+    if item.ticks > 10 or not valid(view) or not valid(vm) then
+        cancel()
+        log("idle replacement timed out")
+    elseif not view:IsVisible() then
+        reveal()
+        stable = 0
+    elseif vm.CurrentNPCId ~= item.actor or #vm.Contents ~= 1 or #vm.Options ~= 0
+        or vm.Contents[1].Text:ToString() ~= item.text then
+        cancel()
+    elseif not item.sent then
+        item.sent = true
+        vm:NotifyGotoNextDialog()
+    end
+end
+
 local function start(pc, play)
     local rows, image = {}, nil
     local pages = play.act.pages
@@ -67,7 +146,10 @@ local function start(pc, play)
     local api = StaticFindObject("/Script/JH.Default__AsyncTaskOpenDlg")
     local task = api:OpenDlgNoOptions(pc, play.act.parent or 1, rows)
     if not valid(task) then cancel(); log("dialogue rejected"); return end
-    waiting = {name=task:GetFullName(), image=image, next=index, idle=0}
+    local ui = FindFirstOf("JHNeoUISubsystem")
+    local seen = valid(ui) and (not ui:IsInDefaultStatus() or ui:ShouldDisableInput()
+        or pc:GetControllerMode() ~= 0 or pc:IsMoveInputIgnored())
+    waiting = {name=task:GetFullName(), image=image, next=index, idle=0, seen=seen}
     log("opened " .. (image and "picture" or #rows .. " text pages"))
 end
 
@@ -79,12 +161,14 @@ local function check()
     local level = gs:GetCurrentLevelName(pc, true):ToString()
     if controller ~= id or world ~= level then
         controller, world, stable, waiting = id, level, 0, nil
+        pcall(reveal)
         pcall(picture.clear)
         if loadPending then run:reset() end
         loadPending = false
         run:map(level)
         log("map=" .. level .. " eligible=" .. tostring(run.pending))
     end
+    if hidden then return dismissIdle() end
     if waiting then
         -- Some builds call the native close handler directly, bypassing Lua hooks.
         -- Only accept an observed dialogue returning to normal game input.
@@ -116,7 +200,7 @@ local function check()
         end
         return
     end
-    if not run.pending and not run.active then return end
+    if not run.active then return end
     local pawn = pc:K2_GetPawn()
     local ui = FindFirstOf("JHNeoUISubsystem")
     local team = FindFirstOf("TeamManager")
@@ -128,14 +212,14 @@ local function check()
         return
     end
     stable = stable+1
-    if stable < (run.active and 2 or 8) then return end
-    local play = run.active or run:select(function(n) return team:IsInTeam(n) end)
-    if play then start(pc, play) else log("no eligible story") end
+    if stable < 2 then return end
+    stable = 0
+    start(pc, run.active)
 end
 
 log("ready, stories=" .. #run.stories)
 local pending, failed = false, false
-LoopAsync(250, function()
+LoopAsync(100, function()
     if failed then return true end
     if pending then return end
     pending = true

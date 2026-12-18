@@ -16,9 +16,18 @@ CAST = {
     "宇文逸": (1, None), "燕未还": (12011, 12011),
     "李元兴": (7502, 7502), "步微月": (19830, 19830),
     "路达": (19851, None), "船夫": (17001, None),
+    "孔亮": (10269, 10269), "栾琼": (10277, None),
+    "商葶苧": (10309, 10309), "涤罪僧": (5513, 5513),
+    "商人": (10225, None), "铁蛋": (10701, 10701),
     "旁白": (2, None),
 }
-FIELDS = {"格式", "故事", "触发", "在队", "人物", "另需在队"}
+# Interacting with a companion on the island uses a separate scene actor.
+ISLAND = {
+    "孔亮": 20006, "铁蛋": 20011, "李元兴": 20014, "燕未还": 20015,
+    "涤罪僧": 20018, "商葶苧": 20022, "段履霜": 20023,
+    "段朝晨": 20024, "步微月": 20026,
+}
+FIELDS = {"格式", "故事", "触发", "在队", "人物", "另需在队", "触发人", "分幕触发人"}
 MOD = "IslandStories"
 
 
@@ -27,6 +36,7 @@ class Act:
     name: str
     line: int
     team: list[int] = field(default_factory=list)
+    speakers: list[int] = field(default_factory=list)
     pages: list[tuple[int, str | Path]] = field(default_factory=list)
 
 
@@ -68,6 +78,8 @@ def parse(path: Path) -> Story:
         return s
     end = lines.index("---", 1)
     fields, aliases, extra = {}, {}, {}
+    overrides = {}
+    sections = {"人物": aliases, "另需在队": extra, "分幕触发人": overrides}
     section = ""
     for n, line in enumerate(lines[1:end], 2):
         if not line.strip():
@@ -78,17 +90,17 @@ def parse(path: Path) -> Story:
             s.issue(n, "配置应写成 名称: 值，使用半角冒号。")
             continue
         if line.startswith(" "):
-            if section not in ("人物", "另需在队") or not re.match(r"^  \S", line):
-                s.issue(n, "只有人物或另需在队下的子项能缩进，请用两个空格。")
+            if section not in sections or not re.match(r"^  \S", line):
+                s.issue(n, "请在人物、另需在队或分幕触发人下使用两个空格缩进。")
                 continue
-            dest = aliases if section == "人物" else extra
+            dest = sections[section]
         else:
             section = k
             if k not in FIELDS:
                 s.issue(n, f"未知配置“{k}”。")
                 continue
             dest = fields
-            if k in ("人物", "另需在队") and v:
+            if k in sections and v:
                 s.issue(n, f"请把{k}的内容写到下一行，缩进两个空格。")
         if k in dest:
             s.issue(n, f"重复配置“{k}”。")
@@ -97,7 +109,7 @@ def parse(path: Path) -> Story:
     s.key, s.line = fields.get("故事", ("", 1))
     if not s.key:
         s.issue(s.line, "请填写唯一的故事标识。")
-    for key, expected in (("格式", "1"), ("触发", "登上无名岛")):
+    for key, expected in (("格式", "1"), ("触发", "无名岛对话后")):
         value, n = fields.get(key, ("", 1))
         if value != expected:
             s.issue(n, f"请填写 {key}: {expected}")
@@ -128,6 +140,23 @@ def parse(path: Path) -> Story:
 
     base = team(*fields.get("在队", ("[]", 1)))
     required = {k: team(v, n, k) for k, (v, n) in extra.items()}
+
+    def triggers(value, line, act=""):
+        if not re.fullmatch(r"\[[^\[\]]+\]", value):
+            s.issue(line, "请填写至少一位岛上触发人，例如 触发人: [铁蛋]。", act)
+            return []
+        ids = []
+        for name in re.split("[,，]", value[1:-1]):
+            name = name.strip()
+            actor = ISLAND.get(aliases.get(name, (name,))[0])
+            if not actor:
+                s.issue(line, f"未识别岛上触发人“{name}”，请核对姓名。", act)
+            elif actor not in ids:
+                ids.append(actor)
+        return ids
+
+    default = triggers(*fields.get("触发人", ("", 1)))
+    per_act = {k: triggers(v, n, k) for k, (v, n) in overrides.items()}
     title, current, names = False, None, set()
     root = (path.resolve().parent.parent / "assets" / "image").resolve()
     i = end + 1
@@ -151,6 +180,7 @@ def parse(path: Path) -> Story:
                     s.issue(n, "幕名重复，请用不同的名称。", name)
                 names.add(name)
                 current = Act(name, n, list(dict.fromkeys(base + required.get(name, []))))
+                current.speakers = per_act.get(name, default)
                 s.acts.append(current)
             elif not current:
                 s.issue(n, "场景应放在 ## 幕名 之后。")
@@ -201,6 +231,8 @@ def parse(path: Path) -> Story:
         s.issue(end+2, "至少需要一幕，请写 ## 幕名。")
     for name in required.keys() - names:
         s.issue(extra[name][1], "另需在队引用了不存在的幕。", name)
+    for name in overrides.keys() - names:
+        s.issue(overrides[name][1], "分幕触发人引用了不存在的幕。", name)
     for a in s.acts:
         if not a.pages:
             s.issue(a.line, "没有可播放内容。", a.name)
@@ -226,11 +258,12 @@ def build(stories, output: Path):
     folder = output / MOD
     scripts = folder / "Scripts"
     scripts.mkdir(exist_ok=True, parents=True)
-    records = ["island-v1"]
+    records = ["island-v2"]
     for story in sorted(stories, key=lambda s: s.key):
         records.append("story\t" + story.key)
         for act in story.acts:
-            records.append("act\t" + act.name + "\t" + ",".join(map(str, act.team)))
+            records.append("\t".join(("act", act.name, ",".join(map(str, act.team)),
+                                      ",".join(map(str, act.speakers)))))
             for speaker, content in act.pages:
                 if not speaker:
                     data = content.read_bytes()

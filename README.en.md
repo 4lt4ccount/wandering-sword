@@ -2,9 +2,19 @@
 
 [简体中文](README.md) · English
 
-An unofficial fan mod for writing short stories set on Nameless Island in *Wandering Sword*. Write dialogue, narration and illustration cues in Markdown, then choose who must be in the party. Each trip from the sea map to the island can play at most one act.
+An unofficial fan mod for *Wandering Sword*. Talk to a designated character on Nameless Island to start a story in place of their usual greeting. All stories share a limit of one act per visit. Talking again after the act restores the usual greeting.
 
-**Experimental build.** The validator runs independently. Native dialogue has opened in a Windows test copy of game version 1.24.32. Illustration display, dialogue completion detection and progress across repeated trips still need end-to-end testing. Use a separate game copy and backed-up saves.
+[Download the playable mod](https://github.com/4lt4ccount/wandering-sword/raw/refs/heads/main/downloads/IslandStories.zip) · [Download authoring tools and examples](https://github.com/4lt4ccount/wandering-sword/archive/refs/heads/main.zip)
+
+The playable zip needs UE4SS and no Python. Unzip it and follow “Load the mod” below. The included stories are in Simplified Chinese.
+
+| Story | Party requirement | Conversation target |
+| --- | --- | --- |
+| [The Duan siblings](stories/段氏兄妹.md) | Both siblings | Talk to 燕未还 for act one and either 段朝晨 or 段履霜 for acts two and three |
+| [Kong Liang](stories/孔亮.md) | 孔亮 | Talk to 孔亮 for each of three acts |
+| [Tie Dan](stories/铁蛋.md) | 铁蛋 | Talk to 铁蛋 for one line of narration |
+
+**Experimental build.** Seven acts and three illustrations were tested in an isolated Windows v1.24.32 copy with native conversations, accelerated page turns and simulated return visits. The mod hides and advances a single page only if it has no choices and exactly matches the current actor's idle line. The original page may still appear in dialogue history or reach voice plugins. Other versions and mod combinations are untested. Back up your saves.
 
 ## Write a story
 
@@ -14,7 +24,8 @@ Save this example as UTF-8 in `stories/tide.md`. The parser expects the Chinese 
 ---
 格式: 1
 故事: island-tide
-触发: 登上无名岛
+触发: 无名岛对话后
+触发人: [燕未还]
 在队: [燕未还]
 ---
 
@@ -38,13 +49,15 @@ The two README examples are translations of one story. Use one at a time.
 | Syntax | Meaning |
 | --- | --- |
 | `故事` | Unique progress key. Keep it stable after publication. |
+| `触发人: [段朝晨, 段履霜]` | Talk to any one of these characters. At least one target is required. |
+| `分幕触发人` | Override the targets for one act. Indent the next line by two spaces and write e.g. `A mark on the steps: [燕未还]`. |
 | `在队: []` | No party requirement. If names are listed, all must be present. |
 | `## Act name` | One act per eligible arrival. Keep published act names unique and in order. |
 | `### Scene name` | A marker within the same act. |
 | `【Name】Dialogue` | Native dialogue. Plain paragraphs are narration. Separate pages with a blank line. |
 | `![Tide](../assets/image/tide.png)` | Put the image cue in its own paragraph. Store PNG or JPEG files under `assets/image/` next to the `stories/` directory. |
 
-See `CAST` in [storytool.py](storytool.py) for supported names. Only some speakers support party checks. Giving a character a line does not add a party requirement.
+See `ISLAND` in [storytool.py](storytool.py) for conversation targets and `CAST` for speakers and party checks. Giving a character a line does not add a party requirement. To upgrade an older story, update its trigger, specify targets and rebuild. Install scripts and generated data together.
 
 ## Check and build
 
@@ -66,7 +79,7 @@ python -X utf8 storytool.py stories --out build
 1. Close the game. Use a Windows copy of the game with [UE4SS](https://github.com/UE4SS-RE/RE-UE4SS) already working. The game, UE4SS and game assets are distributed separately.
 2. Copy the **generated** `IslandStories/` folder into `Wandering_Sword/Binaries/Win64/ue4ss/Mods/`. Check for `Scripts/main.lua` and `stories.tsv` inside the mod folder. Keep existing `read-*.tsv` and `profile.txt` files when updating.
 3. Add `IslandStories : 1` on its own line in `Mods/mods.txt`. Leave other entries intact.
-4. Launch the game and travel to the island from the sea map. Loading an island save directly does not trigger a story. For diagnostics, search `ue4ss/UE4SS.log` for `[IslandStories]`.
+4. Start the game and speak to a target on the island. A fresh profile can start from an island save. Once progress exists, travel back from the sea map to unlock another act. Reloading alone never advances the story. For diagnostics, search `ue4ss/UE4SS.log` for `[IslandStories]`.
 
 All saves use the same `read-default.tsv` in the mod folder by default. For a separate playthrough, create `profile.txt` there before launching and enter a new one-line name such as `run2`. Use ASCII letters, digits, underscores or hyphens. Set `IslandStories : 0` to disable the mod.
 
@@ -76,4 +89,4 @@ The framework uses [PolyForm Noncommercial 1.0.0](LICENSE). You may use, modify 
 
 Required Notice: Copyright 2026 4lt4ccount
 
-This independent fan project is unaffiliated with the game's developer and publisher. The license covers the framework and documentation in this repository. It grants no rights to the game, its assets or other people's work. Authors retain their own licensing terms for original stories and artwork. Generated folders contain story text and images, so review them before sharing.
+This independent fan project is unaffiliated with the game's developer and publisher. The noncommercial license covers the framework, documentation and the author's licensable contributions to the three bundled stories and illustrations. It grants no rights to the game, its assets or third-party work. Other authors retain their own licensing terms.

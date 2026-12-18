@@ -1,4 +1,4 @@
-# Only framework source and public documentation belong in this repo.
+# Opt in only the approved stories, illustrations and release archive.
 /*
 !/.gitignore
 !/README.md
@@ -9,6 +9,21 @@
 !/storytool.py
 !/tests/
 !/IslandStories/
+!/stories/
+/stories/*
+!/stories/段氏兄妹.md
+!/stories/孔亮.md
+!/stories/铁蛋.md
+!/assets/
+/assets/*
+!/assets/image/
+/assets/image/*
+!/assets/image/海岛庭院烤鱼小聚.png
+!/assets/image/海崖拾花：碧海微风.png
+!/assets/image/花盆里的甜汤误会.png
+!/downloads/
+/downloads/*
+!/downloads/IslandStories.zip
 /tests/*
 !/tests/test_*.py
 !/tests/test_*.lua

@@ -6,7 +6,7 @@ function sequence.load(path)
     local first = true
     for line in io.lines(path) do
         if first then
-            assert(line == "island-v1", "unsupported story format")
+            assert(line == "island-v2", "rebuild stories with the conversation trigger tool")
             first = false
         else
             local tag, value = line:match("^([^\t]+)\t(.+)$")
@@ -17,11 +17,13 @@ function sequence.load(path)
                 story = {key=value, acts={}, names={}}
                 stories[#stories+1], act = story, nil
             elseif tag == "act" then
-                local name, ids = value:match("^([^\t]+)\t([%d,]*)$")
+                local name, ids, actors = value:match("^([^\t]+)\t([%d,]*)\t([%d,]+)$")
                 assert(name and not story.names[name], "invalid act")
                 story.names[name] = true
-                act = {name=name, team={}, pages={}}
+                act = {name=name, team={}, speakers={}, pages={}}
                 for id in ids:gmatch("%d+") do act.team[#act.team+1] = tonumber(id) end
+                for id in actors:gmatch("%d+") do act.speakers[tonumber(id)] = true end
+                assert(next(act.speakers), "missing conversation target")
                 story.acts[#story.acts+1] = act
             else
                 assert(tag and tag:match("^%d+$") and act, "invalid page")
@@ -59,6 +61,7 @@ function sequence.new(stories, path, log)
     elseif errno ~= 2 then
         error(message)
     end
+    self.fresh = not next(self.read)
     for _, story in ipairs(stories) do
         local key = story.key
         self.read[key] = self.read[key] or {}
@@ -78,21 +81,20 @@ function sequence:reset()
 end
 
 function sequence:map(name)
-    local arrived = self.atSea and name == "LV_WuMinDao_P"
+    local arrived = (self.atSea or self.fresh) and name == "LV_WuMinDao_P"
     self:reset()
     self.pending = arrived
     self.atSea = name == "LV_World_2"
 end
 
-function sequence:select(member)
+function sequence:select(actor, member)
     if not self.pending then return end
-    self.pending = false
     local best
     for _, story in ipairs(self.stories) do
         local key = story.key
         local n = #self.read[key]
         local act = story.acts[n+1]
-        if act and not self.blocked[key] then
+        if act and act.speakers[actor] and not self.blocked[key] then
             local ok = true
             for _, id in ipairs(act.team) do
                 if not member(id) then ok = false; break end
@@ -102,7 +104,10 @@ function sequence:select(member)
             end
         end
     end
-    self.active = best
+    if best then
+        self.pending, self.fresh = false, false
+        self.active = best
+    end
     return best
 end
 
