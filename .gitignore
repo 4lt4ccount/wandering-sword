@@ -1,0 +1,19 @@
+# Only framework source and public documentation belong in this repo.
+/*
+!/.gitignore
+!/README.md
+!/README.en.md
+!/LICENSE
+!/AGENTS.md
+!/StoryTool.cmd
+!/storytool.py
+!/tests/
+!/IslandStories/
+/tests/*
+!/tests/test_*.py
+!/tests/test_*.lua
+/IslandStories/*
+!/IslandStories/Scripts/
+/IslandStories/Scripts/*
+!/IslandStories/Scripts/*.lua
+**/__pycache__/
