@@ -4,25 +4,28 @@
 
 An unofficial fan mod for *Wandering Sword*. Talk to a designated character on Nameless Island to start a story in place of their usual greeting. All stories share a limit of one act per visit. Talking again after the act restores the usual greeting.
 
-[Download the playable mod](https://github.com/4lt4ccount/wandering-sword/releases/download/v0.1/IslandStories-v0.1.zip) · [Release notes](https://github.com/4lt4ccount/wandering-sword/releases/tag/v0.1)
+[Full ZIP with UE4SS](https://github.com/4lt4ccount/wandering-sword/releases/download/v0.1/IslandStories-v0.1-Full.zip) · [Mod only for existing UE4SS installations](https://github.com/4lt4ccount/wandering-sword/releases/download/v0.1/IslandStories-v0.1.zip) · [Release notes](https://github.com/4lt4ccount/wandering-sword/releases/tag/v0.1)
 
-Two stories, six acts and three illustrations in Simplified Chinese. Download `IslandStories-v0.1.zip`. No Python or installer is required.
+Three stories, ten acts and three illustrations in Simplified Chinese. Windows players need just one ZIP. No Python or installer is required.
 
 | Story | Party requirement | Conversation target |
 | --- | --- | --- |
 | [The Duan siblings](stories/段氏兄妹.md) | Both siblings | Talk to 燕未还 for act one and either 段朝晨 or 段履霜 for acts two and three |
 | [Kong Liang](stories/孔亮.md) | 孔亮 | Talk to 孔亮 for each of three acts |
+| [Tie Dan](stories/铁蛋.md) | 铁蛋 | Talk to 铁蛋 for each of four acts |
 
-**Experimental build.** Six acts and three illustrations were tested in an isolated Windows v1.24.32 copy with native conversations, accelerated page turns and simulated return visits. The mod hides and advances a single page only if it has no choices and exactly matches the current actor's idle line. The original page may still appear in dialogue history or reach voice plugins. Other versions and mod combinations are untested. Back up your saves.
+**Experimental build.** The four Tie Dan acts were checked during packaging and have yet to be tested in-game. The six Duan and Kong Liang acts and three illustrations were tested in an isolated Windows v1.24.32 copy with native conversations, accelerated page turns and simulated return visits. The mod hides and advances a single page only if it has no choices and exactly matches the current actor's idle line. The original page may still appear in dialogue history or reach voice plugins. The Steam build played 烤鱼 with the voice mod's dialogue bridge loaded. The bridge also recorded the hidden greeting. Voice playback and other configurations remain untested. Back up your saves.
 
 ## Load the mod
 
-1. Close the game. Use a Windows copy of the game with [UE4SS](https://github.com/UE4SS-RE/RE-UE4SS) already working. The game, UE4SS and game assets are distributed separately.
-2. Copy the extracted `IslandStories/` folder into `Wandering_Sword/Binaries/Win64/ue4ss/Mods/`. Check for `Scripts/main.lua` and `stories.tsv` inside the mod folder. Keep existing `read-*.tsv` and `profile.txt` files when updating.
+1. Close the game. In the Steam library, right-click Wandering Sword and select Manage → Browse local files. The game root contains `JH.exe`.
+2. **First install** — extract the `Wandering_Sword` folder from `IslandStories-v0.1-Full.zip` into the game root and merge the folders. **Already using UE4SS or a voice mod?** Use the mod-only ZIP to preserve your loader and settings. Copy its `IslandStories/` folder into `Wandering_Sword/Binaries/Win64/ue4ss/Mods/`. Keep existing `read-*.tsv` and `profile.txt` files when updating.
 3. The included `enabled.txt` activates the mod. Remove any previous `IslandStories : 0` override from `Mods/mods.txt`. Leave other mods intact.
 4. Start the game and speak to a target on the island. A fresh profile can start from an island save. Once progress exists, travel back from the sea map to unlock another act. Reloading alone never advances the story. For diagnostics, search `ue4ss/UE4SS.log` for `[IslandStories]`.
 
 All saves use the same `read-default.tsv` in the mod folder by default. For a separate playthrough, create `profile.txt` there before launching and enter a new one-line name such as `run2`. Use ASCII letters, digits, underscores or hyphens. To uninstall, close the game and move the entire `IslandStories` folder out of `Mods`.
+
+The full ZIP includes two DLLs from the [official UE4SS build](https://github.com/UE4SS-RE/RE-UE4SS/releases/tag/experimental) `3.0.1-1018-g662df915`, settings for Unreal Engine 4.26 and its separate [MIT license](https://github.com/UE4SS-RE/RE-UE4SS/blob/662df915/LICENSE). Only remove `Win64/dwmapi.dll` and the `Win64/ue4ss` folder if this bundle installed them and no other mod uses them.
 
 ## Write a story
 
@@ -88,4 +91,4 @@ The framework uses [PolyForm Noncommercial 1.0.0](LICENSE). You may use, modify 
 
 Required Notice: Copyright 2026 4lt4ccount
 
-This independent fan project is unaffiliated with the game's developer and publisher. The noncommercial license covers the framework, documentation and the author's licensable contributions to the two bundled stories and three illustrations. It grants no rights to the game, its assets or third-party work. Other authors retain their own licensing terms.
+This independent fan project is unaffiliated with the game's developer and publisher. The noncommercial license covers the framework, documentation and the author's licensable contributions to the three bundled stories and three illustrations. It grants no rights to the game, its assets or third-party work. Other authors retain their own licensing terms.

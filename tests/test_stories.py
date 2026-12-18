@@ -32,15 +32,17 @@ class Stories(unittest.TestCase):
 
     def test_release(self):
         stories = storytool.check(sorted((ROOT / "stories").glob("*.md")))
-        self.assertEqual(len(stories), 2)
+        self.assertEqual({s.key for s in stories}, {"段氏兄妹", "孔亮", "铁蛋"})
         for story in stories:
             self.assertFalse(story.errors + story.warnings)
         acts = {a.name: a for s in stories for a in s.acts}
-        self.assertEqual(len(acts), 6)
+        self.assertEqual(len(acts), 10)
         self.assertEqual(acts["烤鱼"].speakers, [20015])
         self.assertEqual(set(acts["拾花"].speakers), {20023, 20024})
         self.assertEqual(set(acts["甜汤"].speakers), {20023, 20024})
-        self.assertNotIn("铁蛋", {s.key for s in stories})
+        for key in ("拜师", "拳意", "家书", "太祖长拳"):
+            self.assertEqual(acts[key].speakers, [20011])
+            self.assertEqual(acts[key].team, [10701])
         for key in ("胭脂", "过山", "问路"):
             self.assertEqual(acts[key].speakers, [20006])
         folder = storytool.build(stories, self.out)

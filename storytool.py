@@ -19,6 +19,7 @@ CAST = {
     "孔亮": (10269, 10269), "栾琼": (10277, None),
     "商葶苧": (10309, 10309), "涤罪僧": (5513, 5513),
     "商人": (10225, None), "铁蛋": (10701, 10701),
+    "陈麟熙": (10221, None),
     "旁白": (2, None),
 }
 # Interacting with a companion on the island uses a separate scene actor.

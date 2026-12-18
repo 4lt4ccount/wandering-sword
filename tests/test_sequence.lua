@@ -28,7 +28,8 @@ run:reset()
 assert(not run:finish(second)) -- late notification after loading
 for _, entry in ipairs({
     {20023,"拾花"}, {20024,"甜汤"},
-    {20006,"胭脂"}, {20006,"过山"}, {20006,"问路"}
+    {20006,"胭脂"}, {20006,"过山"}, {20006,"问路"},
+    {20011,"拜师"}, {20011,"拳意"}, {20011,"家书"}, {20011,"太祖长拳"}
 }) do
     arrive(run)
     local play = assert(run:select(entry[1], yes))

@@ -4,25 +4,28 @@
 
 《逸剑风云决》的非官方玩家 Mod。登上无名岛后，主动找指定人物选择“交谈”才会播放短篇。条件满足时，第一句直接进入故事。每次登岛所有故事合计最多播放一幕，播完后再交谈恢复原本的日常对白。
 
-[下载玩家包](https://github.com/4lt4ccount/wandering-sword/releases/download/v0.1/IslandStories-v0.1.zip) · [发布说明](https://github.com/4lt4ccount/wandering-sword/releases/tag/v0.1)
+[下载整合包（含 UE4SS）](https://github.com/4lt4ccount/wandering-sword/releases/download/v0.1/IslandStories-v0.1-Full.zip) · [已有 UE4SS，下载纯 Mod](https://github.com/4lt4ccount/wandering-sword/releases/download/v0.1/IslandStories-v0.1.zip) · [发布说明](https://github.com/4lt4ccount/wandering-sword/releases/tag/v0.1)
 
-共两篇故事、六幕剧情、三张插图。下载 `IslandStories-v0.1.zip` 即可，无需安装 Python 或运行安装程序。
+共三篇故事、十幕剧情、三张插图。Windows 玩家只需下载一个 ZIP，无需安装 Python 或运行安装脚本。
 
 | 收录的剧本 | 在队要求 | 找谁交谈 |
 | --- | --- | --- |
 | [段氏兄妹](stories/段氏兄妹.md) · 烤鱼、拾花、甜汤 | 段朝晨和段履霜 | 第一幕只找燕未还，后两幕找兄妹任一人 |
 | [孔亮](stories/孔亮.md) · 胭脂、过山、问路 | 孔亮 | 每一幕都找孔亮 |
+| [铁蛋](stories/铁蛋.md) · 拜师、拳意、家书、太祖长拳 | 铁蛋 | 每一幕都找铁蛋 |
 
-**实验版。** 已在 Windows 版 v1.24.32 的隔离副本中测试六幕和三张插图。测试使用真实角色交谈、辅助翻页和模拟再次登岛。框架只对与当前人物日常台词完全匹配的单页无选项对白做显示替换，隐藏并自动翻过原页。原页可能仍进入历史或被配音插件读取。未覆盖其他版本及插件组合，建议备份存档。
+**实验版。** 已在 Windows 版 v1.24.32 的隔离副本中测试《段氏兄妹》和《孔亮》的六幕及三张插图。《铁蛋》四幕通过剧本与打包校验，未单独实机测试。测试使用真实角色交谈、辅助翻页和模拟再次登岛。框架只对与当前人物日常台词完全匹配的单页无选项对白做显示替换，隐藏并自动翻过原页。原页可能仍进入历史或被配音插件读取。Steam 原目录实测《烤鱼》时，配音插件也记录到了隐藏的问候。未验证实际语音播放和其他版本，建议备份存档。
 
 ## 在游戏中加载
 
-1. 关闭游戏，准备好能运行 [UE4SS](https://github.com/UE4SS-RE/RE-UE4SS) 的 Windows 游戏副本。此仓库不包含游戏、UE4SS 或游戏资源。
-2. 将压缩包内的 `IslandStories/` 复制到 `Wandering_Sword/Binaries/Win64/ue4ss/Mods/`。确认里面有 `Scripts/main.lua` 和 `stories.tsv`。更新时保留原有的 `read-*.tsv` 和 `profile.txt`。
+1. 关闭游戏。在 Steam 游戏库中右键《逸剑风云决》，选择「管理 → 浏览本地文件」。看到 `JH.exe` 就到了游戏根目录。
+2. **首次安装**，将 `IslandStories-v0.1-Full.zip` 里的 `Wandering_Sword` 文件夹解压到根目录，合并同名文件夹。**已经装过 UE4SS 或配音 Mod**，为避免覆盖加载器和配置，请改用纯 Mod 包，将其中的 `IslandStories/` 放进 `Wandering_Sword/Binaries/Win64/ue4ss/Mods/`。更新时保留 `read-*.tsv` 和 `profile.txt`。
 3. 包内的 `enabled.txt` 会自动启用 Mod。若以前在 `mods.txt` 里写过 `IslandStories : 0`，请先移除该禁用项。无需改动其他 Mod。
 4. 启动游戏，在无名岛选择对应人物的“交谈”。空白进度可以从岛上存档开始。已有已读记录时，需经海图重新登岛才能解锁下一次机会。直接读档不会推进进度。若未播放，在 `ue4ss/UE4SS.log` 中查找 `[IslandStories]`。
 
 进度保存在 Mod 目录内，默认所有存档共用 `read-default.tsv`。要为新周目单独记录，请在启动前创建 `profile.txt`，只写一行新的英文名，如 `run2`。可用英文字母、数字、下划线和连字符。卸载时关闭游戏，将整个 `IslandStories` 文件夹移出 `Mods`。
+
+整合包包含 [UE4SS 官方玩家版](https://github.com/UE4SS-RE/RE-UE4SS/releases/tag/experimental) `3.0.1-1018-g662df915` 的两个 DLL、引擎 4.26 配置及独立的 [MIT 许可](https://github.com/UE4SS-RE/RE-UE4SS/blob/662df915/LICENSE)。仅当加载器由本包安装且没有其他 Mod 使用时，卸载后可将 `Win64` 下的 `dwmapi.dll` 和 `ue4ss` 一并移出。
 
 ## 写第一篇故事
 
@@ -86,4 +89,4 @@ python -X utf8 storytool.py stories --out build
 
 Required Notice: Copyright 2026 4lt4ccount
 
-本项目由玩家独立制作，与游戏开发商和发行商无隶属关系。上述非商业许可适用于本仓库的框架、文档及所附两篇剧本和三张插图中作者有权授权的部分，不授予游戏本体、原作资源或第三方作品的权利。其他作者自行创作的内容保留各自的授权条件。
+本项目由玩家独立制作，与游戏开发商和发行商无隶属关系。上述非商业许可适用于本仓库的框架、文档及所附三篇剧本和三张插图中作者有权授权的部分，不授予游戏本体、原作资源或第三方作品的权利。其他作者自行创作的内容保留各自的授权条件。
